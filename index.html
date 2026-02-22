@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 30 Video Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:    #1c1410;
+    --paper:  #f0ebe0;
+    --red:    #b5302a;
+    --gold:   #a07840;
+    --cream:  #faf7f2;
+    --shadow: rgba(28,20,16,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); font-family: 'DM Sans', sans-serif; min-height: 100vh; padding: 40px 20px 100px; }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+  .wm { position: fixed; font-family: 'Noto Serif JP', serif; color: rgba(28,20,16,0.04); pointer-events: none; z-index: 0; line-height: 1; user-select: none; }
+  .wrapper { max-width: 820px; margin: 0 auto; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header { text-align: center; margin-bottom: 36px; }
+  .red-line { width: 1px; height: 48px; background: var(--red); margin: 0 auto 18px; opacity: 0.5; }
+  .jp-sub { font-family: 'Noto Serif JP', serif; font-size: 11px; letter-spacing: 0.55em; color: var(--red); opacity: 0.75; margin-bottom: 14px; }
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 6vw, 62px); font-weight: 300; color: var(--ink); letter-spacing: 0.06em; line-height: 1.1; margin-bottom: 8px; }
+  h1 em { font-style: italic; color: var(--red); }
+  .tagline { font-size: 12px; color: var(--gold); letter-spacing: 0.14em; opacity: 0.8; }
+  .divider { display: flex; align-items: center; gap: 14px; margin: 24px 0; opacity: 0.25; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--ink); }
+  .divider span { font-family: 'Noto Serif JP', serif; font-size: 13px; color: var(--red); }
+
+  /* BOOKMARK BANNER */
+  .bookmark-bar {
+    background: var(--ink);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .bookmark-bar .icon { font-size: 22px; flex-shrink: 0; }
+  .bookmark-bar .text { flex: 1; }
+  .bookmark-bar .text strong { color: white; font-size: 14px; display: block; margin-bottom: 3px; }
+  .bookmark-bar .text span { color: rgba(255,255,255,0.4); font-size: 12px; line-height: 1.5; }
+  .copy-btn {
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { background: #9a2820; }
+  .copy-btn.copied { background: #27ae60; }
+
+  /* PROGRESS */
+  .progress-wrap {
+    background: var(--ink); border-radius: 20px; padding: 22px 26px; margin-bottom: 28px;
+    display: flex; align-items: center; gap: 22px;
+    box-shadow: 0 8px 40px rgba(28,20,16,0.25); position: relative; overflow: hidden;
+  }
+  .progress-wrap::before {
+    content: ''; position: absolute; top: -40px; right: -40px; width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(181,48,42,0.15), transparent 70%); pointer-events: none;
+  }
+  .count-display { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 52px; color: white; line-height: 1; min-width: 88px; position: relative; z-index: 1; }
+  .count-display small { font-size: 20px; color: rgba(255,255,255,0.3); font-weight: 300; }
+  .bar-col { flex: 1; position: relative; z-index: 1; }
+  .bar-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; }
+  .bar-top span { font-size: 10px; letter-spacing: 0.2em; color: rgba(255,255,255,0.3); }
+  .pct { color: var(--red) !important; font-weight: 700 !important; font-size: 13px !important; }
+  .bar-track { height: 5px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--red), #e05030); border-radius: 100px; width: 0%; transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+  .bar-msg { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 8px; font-style: italic; font-family: 'Cormorant Garamond', serif; min-height: 16px; }
+  .undo-btn { position: relative; z-index: 1; background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 8px 14px; font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; white-space: nowrap; }
+  .undo-btn:hover:not(:disabled) { background: rgba(255,255,255,0.13); color: white; }
+  .undo-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+  /* GRID */
+  .grid-header { text-align: center; font-family: 'Noto Serif JP', serif; font-size: 10px; letter-spacing: 0.4em; color: var(--gold); opacity: 0.6; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 11px; }
+  @media (max-width: 580px) { .grid { grid-template-columns: repeat(5, 1fr); gap: 9px; } }
+  @media (max-width: 420px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 8px; } }
+
+  /* CARD */
+  .card {
+    aspect-ratio: 1; border-radius: 14px; background: var(--cream);
+    border: 1px solid rgba(28,20,16,0.09);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.22s, border-color 0.22s;
+    box-shadow: 0 1px 4px var(--shadow);
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0; animation: cardReveal 0.35s ease forwards;
+  }
+  @keyframes cardReveal { from{opacity:0;transform:scale(0.88) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .card:hover:not(.done) { transform: translateY(-4px) scale(1.06); box-shadow: 0 10px 28px var(--shadow); border-color: rgba(181,48,42,0.35); background: white; }
+  .card:active:not(.done) { transform: scale(0.93); }
+  .num { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: clamp(20px, 3.5vw, 28px); color: #b0a490; line-height: 1; transition: all 0.3s; }
+  .jp  { font-family: 'Noto Serif JP', serif; font-size: clamp(8px, 1.2vw, 10px); color: #ccc4b4; margin-top: 4px; letter-spacing: 0.08em; transition: opacity 0.3s; }
+
+  .card.done { background: var(--ink); border-color: var(--ink); cursor: default; box-shadow: 0 6px 22px rgba(28,20,16,0.38); }
+  .card.done:hover { transform: none; border-color: var(--ink); }
+  .card.done .num { color: rgba(255,255,255,0.06); }
+  .card.done .jp  { opacity: 0; }
+
+  .stamp { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; flex-direction: column; }
+  .card.done .stamp { display: flex; }
+  .stamp-circle { width: clamp(32px,5vw,44px); height: clamp(32px,5vw,44px); border-radius: 50%; border: 2px solid var(--red); display: flex; align-items: center; justify-content: center; animation: stampIn 0.4s cubic-bezier(0.34,1.56,0.64,1); position: relative; }
+  .stamp-circle::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: rgba(181,48,42,0.12); }
+  .stamp-check { font-size: clamp(14px,2.5vw,20px); color: var(--red); line-height: 1; position: relative; z-index: 1; }
+  .stamp-num { font-family: 'Noto Serif JP', serif; font-size: 8px; color: rgba(255,255,255,0.2); margin-top: 4px; }
+  @keyframes stampIn { 0%{transform:scale(2) rotate(-15deg);opacity:0} 60%{transform:scale(0.9) rotate(3deg);opacity:1} 100%{transform:scale(1) rotate(0);opacity:1} }
+  .card.done::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 50%, rgba(181,48,42,0.1), transparent 65%); pointer-events:none; }
+
+  /* PETALS */
+  .petal { position: fixed; pointer-events: none; z-index: 9999; animation: petalFall linear forwards; }
+  @keyframes petalFall { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:0;transform:translateY(160px) rotate(480deg) scale(0.2)} }
+
+  /* CELEBRATE */
+  .celebrate { display: none; margin-top: 32px; background: var(--ink); border-radius: 20px; padding: 36px 28px; text-align: center; box-shadow: 0 12px 50px rgba(28,20,16,0.45); }
+  .celebrate.show { display: block; animation: riseUp 0.7s ease; }
+  .celebrate h2 { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; color: white; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .celebrate h2 em { color: var(--red); font-style: italic; }
+  .celebrate p { color: rgba(255,255,255,0.35); font-size: 14px; line-height: 1.7; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+  @keyframes riseUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<div class="wm" style="font-size:300px;bottom:-60px;left:-60px;">動</div>
+<div class="wm" style="font-size:200px;top:30px;right:-40px;color:rgba(181,48,42,0.04);">完</div>
+
+<div class="wrapper">
+  <header>
+    <div class="red-line"></div>
+    <div class="jp-sub">三十の映像チャレンジ</div>
+    <h1>30 Video <em>Challenge</em></h1>
+    <p class="tagline">TAP A CARD · EVERY TIME YOU FINISH A VIDEO</p>
+  </header>
+
+  <div class="divider"><span>保存</span></div>
+
+  <!-- BOOKMARK BANNER -->
+  <div class="bookmark-bar">
+    <div class="icon">🔖</div>
+    <div class="text">
+      <strong>Your progress saves into your bookmark</strong>
+      <span>After ticking videos → click "Copy my link" → paste it as your bookmark.<br>Open that bookmark next time and all your progress is there.</span>
+    </div>
+    <button class="copy-btn" id="copyBtn" onclick="copyLink()">Copy my link</button>
+  </div>
+
+  <div class="divider"><span>進捗</span></div>
+
+  <div class="progress-wrap">
+    <div class="count-display"><span id="cnt">0</span><small> /30</small></div>
+    <div class="bar-col">
+      <div class="bar-top"><span>VIDEOS DONE</span><span class="pct" id="pct">0%</span></div>
+      <div class="bar-track"><div class="bar-fill" id="fill"></div></div>
+      <div class="bar-msg" id="msg">Begin your first video — the journey awaits 🌸</div>
+    </div>
+    <button class="undo-btn" id="undoBtn" onclick="undo()" disabled>↩ undo</button>
+  </div>
+
+  <div class="divider"><span>一</span></div>
+  <div class="grid-header">一 · 二 · 三 · TAP TO MARK DONE · 完了</div>
+  <div class="grid" id="grid"></div>
+
+  <div class="celebrate" id="celebrate">
+    <h2>三十完了 — <em>All 30 Done</em></h2>
+    <p>You created thirty videos.<br>That is not fortune — that is iron discipline.<br><br>桜が咲く。The cherry blossoms bloom for you.</p>
+  </div>
+
+  <div style="text-align:center;margin-top:32px;">
+    <button class="copy-btn" onclick="copyLink()" style="font-size:15px;padding:14px 28px;">
+      🔖 Copy my progress link
+    </button>
+    <p style="margin-top:10px;font-size:12px;color:#9b8e7a;font-style:italic;">Paste this as your bookmark — it contains all your progress</p>
+  </div>
+</div>
+
+<script>
+const JP = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五','二十六','二十七','二十八','二十九','三十'];
+const PETALS = ['🌸','🌺','🌼','❀','✿'];
+
+let history = [];
+
+// ── LOAD from URL hash ──
+function loadFromURL() {
+  try {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const decoded = atob(hash);
+    const data = JSON.parse(decoded);
+    if (Array.isArray(data.v)) history = data.v;
+  } catch(e) {
+    history = [];
+  }
+}
+
+// ── SAVE into URL hash ──
+function saveToURL() {
+  try {
+    const data = JSON.stringify({ v: history });
+    const encoded = btoa(data);
+    // Update URL without reloading
+    const newURL = window.location.pathname + window.location.search + '#' + encoded;
+    window.history.replaceState(null, '', newURL);
+  } catch(e) {}
+}
+
+// ── COPY LINK ──
+function copyLink() {
+  saveToURL();
+  const url = window.location.href;
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove('copied');
+    }, 2500);
+  }).catch(() => {
+    // Fallback for Google Sites iframe
+    const ta = document.createElement('textarea');
+    ta.value = window.location.href;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy my link'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+function getMsg(n) {
+  if (n === 0)  return "Begin your first video — the journey awaits 🌸";
+  if (n === 1)  return "One brushstroke made. Keep going 🖌️";
+  if (n <= 5)   return `${n} done — the path opens before you 🎋`;
+  if (n <= 10)  return "Momentum is yours now. Don't stop 🔥";
+  if (n <= 14)  return "Approaching the halfway gate... 頑張れ";
+  if (n === 15) return "⚡ Halfway — 15 of 30. You are doing it.";
+  if (n <= 20)  return "Past halfway. The mountain is behind you 🗻";
+  if (n <= 25)  return "25 videos. You are extraordinary 💪";
+  if (n <= 29)  return `Only ${30 - n} remain — finish with honour 🔥`;
+  return "三十完了 · You have become legendary 🎌";
+}
+
+function render() {
+  const n = history.length;
+  const pct = Math.round(n / 30 * 100);
+  document.getElementById('cnt').textContent = n;
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('fill').style.width = pct + '%';
+  document.getElementById('msg').textContent = getMsg(n);
+  document.getElementById('undoBtn').disabled = n === 0;
+  document.getElementById('celebrate').classList.toggle('show', n === 30);
+  saveToURL();
+}
+
+function burst(card) {
+  const r = card.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + window.scrollY + r.height / 2;
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = PETALS[Math.floor(Math.random() * PETALS.length)];
+    const spread = 50 + Math.random() * 70;
+    const angle = (Math.random() - 0.5) * 2;
+    p.style.cssText = `left:${cx+angle*spread}px;top:${cy-10}px;font-size:${12+Math.random()*14}px;animation-duration:${0.8+Math.random()*0.9}s;animation-delay:${Math.random()*0.25}s;`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 2000);
+  }
+}
+
+function markDone(num, card) {
+  if (history.includes(num)) return;
+  history.push(num);
+  card.classList.add('done');
+  burst(card);
+  render();
+}
+
+function undo() {
+  if (!history.length) return;
+  const last = history.pop();
+  document.getElementById('c' + last)?.classList.remove('done');
+  render();
+}
+
+// Build grid
+const grid = document.getElementById('grid');
+for (let i = 1; i <= 30; i++) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'c' + i;
+  card.style.animationDelay = (i * 0.028) + 's';
+  card.innerHTML = `
+    <div class="num">${i}</div>
+    <div class="jp">${JP[i-1]}</div>
+    <div class="stamp">
+      <div class="stamp-circle"><div class="stamp-check">✓</div></div>
+      <div class="stamp-num">${JP[i-1]}</div>
+    </div>
+  `;
+  card.addEventListener('click', () => markDone(i, card));
+  grid.appendChild(card);
+}
+
+// Load saved progress from URL
+loadFromURL();
+history.forEach(num => {
+  const card = document.getElementById('c' + num);
+  if (card) card.classList.add('done');
+});
+render();
+</script>
+</body>
+</html>
